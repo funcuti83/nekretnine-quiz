@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nekretnine vocab quiz</title>
+<style>
+/* VOICE everyday study tool, calm and exact
+   IDEA an official register sheet (zemljišnoknjižni izvadak): ruled paper, blue ink, a red stamp for the verdict
+   PICTURE the question card itself, large, with a stamp that lands on answer
+   COLOUR white paper, blue-black ink, register blue support, Croatian red accent for stamps and errors
+   TYPE Archivo for headings and the term, Source Sans 3 for text
+   LAYOUT modest title with score at right, mode tabs, topic chips, then the card; phone stacks options in one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1624);--paper:light-dark(#f4f7fc,#162036);--ink:light-dark(#13233f,#e6ecf7);--mute:light-dark(#55627a,#9aa8c2);--line:light-dark(#d5ddea,#2a3756);--blue:light-dark(#1f4e9c,#7fa7ea);--red:light-dark(#c8102e,#ff5d6f);--green:light-dark(#17703f,#5fd18f);--chip:light-dark(#e8eef8,#1d2a45)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",-apple-system,system-ui,Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:14px}
+h1{font:800 clamp(28px,4.4vw,44px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 small{display:block;font:600 16px/1.4 "Source Sans 3",sans-serif;letter-spacing:0;color:var(--mute);margin-top:6px}
+.score{display:flex;gap:18px}
+.score div{text-align:right}
+.score b{display:block;font:800 28px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 10px}
+nav button,.chips button{font:600 16px "Source Sans 3",sans-serif;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chips button{font-size:14px;min-height:36px;padding:5px 11px;background:var(--chip);border-color:transparent}
+.chips button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+#dirs button{font-size:15px;min-height:40px;background:transparent;border-color:var(--line)}
+#dirs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#dirs:empty{display:none}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:clamp(18px,3vw,34px);background-image:repeating-linear-gradient(to bottom,transparent 0 35px,color-mix(in srgb,var(--line) 55%,transparent) 35px 36px);overflow:hidden}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.ask{font-size:15px;color:var(--mute);margin:0 0 4px}
+.term{font:800 clamp(28px,5.4vw,50px)/1.1 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 6px;overflow-wrap:anywhere}
+.term.sent{font:600 clamp(20px,2.8vw,26px)/1.45 "Source Sans 3",sans-serif;letter-spacing:0}
+.term .gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--blue);color:var(--blue)}
+.hint{font-size:15px;color:var(--mute);margin:0 0 18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{font:600 18px/1.3 "Source Sans 3",sans-serif;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:12px 14px 12px 44px;min-height:56px;cursor:pointer;position:relative}
+.opts button::before{content:attr(data-k);position:absolute;left:14px;top:50%;transform:translateY(-50%);font:700 13px Archivo,sans-serif;color:var(--mute);border:1.5px solid var(--line);border-radius:4px;width:20px;text-align:center}
+.opts button:hover:not(:disabled){border-color:var(--blue)}
+.opts button.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--bg))}
+.opts button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.opts button:disabled{cursor:default}
+.why{margin-top:16px;padding:12px 14px;border-left:4px solid var(--blue);background:var(--bg);font-size:16px}
+.why b{color:var(--blue)}
+.fb{margin:0 0 14px;padding:10px 14px;border-radius:8px;font:700 18px/1.35 Archivo,sans-serif}
+.fb.ok{background:color-mix(in srgb,var(--green) 16%,var(--bg));color:var(--green)}
+.fb.no{background:color-mix(in srgb,var(--red) 13%,var(--bg));color:var(--red)}
+.fb span{font:600 17px "Source Sans 3",sans-serif;color:var(--ink)}
+.anc{margin-top:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.anc+.anc{display:none}
+.tagk{display:inline-block;font:700 13px Archivo,sans-serif;padding:2px 8px;border-radius:4px;margin-right:4px;color:var(--bg)}
+.tagk.e{background:var(--blue)}.tagk.r{background:var(--green)}
+td .anc{margin-top:6px;padding:6px 8px;font-size:14px;border-width:1px}
+.alltime{font-size:13px;color:var(--mute);text-align:right;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+.go{font:700 17px Archivo,sans-serif;background:var(--blue);color:var(--bg);border:0;border-radius:8px;padding:12px 22px;min-height:48px;cursor:pointer}
+.ghost{font:600 15px "Source Sans 3",sans-serif;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px}
+.stamp{position:absolute;right:clamp(12px,3vw,30px);top:clamp(12px,3vw,26px);font:800 22px/1 Archivo,sans-serif;letter-spacing:.04em;padding:8px 12px;border:3px solid currentColor;border-radius:6px;transform:rotate(-8deg) scale(1);opacity:.9;pointer-events:none}
+.stamp.ok{color:var(--green)}.stamp.no{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){.stamp{animation:land .28s ease-out}@keyframes land{from{transform:rotate(-14deg) scale(1.8);opacity:0}}}
+.done{text-align:center;padding:20px 0}
+.done b{display:block;font:800 clamp(48px,9vw,80px)/1 Archivo,sans-serif;color:var(--blue)}
+section.side{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+h2{font:700 22px/1.2 Archivo,sans-serif;margin:0 0 10px}
+.miss{list-style:none;margin:0;padding:0}
+.miss li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px}
+.miss li span:last-child{color:var(--mute);text-align:right}
+.empty{color:var(--mute);font-size:15px}
+input[type=search]{width:100%;font:16px "Source Sans 3",sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 14px Archivo,sans-serif;color:var(--mute)}
+td.g{white-space:nowrap;color:var(--mute)}
+td small{display:block;color:var(--mute);font-size:14px}
+.foot{margin-top:26px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}section.side{grid-template-columns:minmax(0,1fr)}.score b{font-size:22px}table{font-size:14px}th,td{padding:6px 4px}.stamp{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Nekretnine: rječnik i gramatika<small>Terms from the HGK handbook for the real-estate agent exam</small></h1>
+  <div class="score"><div><b id="sc" style="color:var(--green)">0</b><span>correct</span></div><div><b id="sw" style="color:var(--red)">0</b><span>incorrect</span></div><div><b id="st">0</b><span>streak</span></div><div><b id="ms">0</b><span>mastered</span></div><div class="alltime" id="at"></div></div>
+</header>
+<nav id="modes" aria-label="Quiz mode"></nav>
+<div class="chips" id="dirs" aria-label="Direction"></div>
+<div class="chips" id="topics" aria-label="Topic"></div>
+<main id="main"></main>
+<section class="side">
+  <div><h2>To review</h2><ul class="miss" id="miss"></ul></div>
+  <div><h2>How it works</h2><p style="margin:0;font-size:16px">Rounds of 10. Keys 1 to 4 answer, Enter goes on. Words you miss come back more often until you get them right three times in a row; that counts as mastered. Progress is kept in this browser only.</p><p style="margin:10px 0 0;font-size:16px">After each answer you get a memory anchor. <span class="tagk e">English link</span> means there is a genuine English cousin or the same picture in English. <span class="tagk r">Croatian root</span> means there is no honest English link, so the anchor is the Croatian word family you already know. Press H for the anchor before answering.</p><p style="margin:10px 0 0"><button class="ghost" id="reset" style="padding:0">Reset my progress</button></p></div>
+</section>
+<p class="foot">Vocabulary chosen by frequency and exam importance from the IX. izdanje of the handbook (HGK). Context sentences are quoted or lightly shortened from it.</p>
+</div>
+<script>
+{
+const T={pos:"Posredovanje",ugo:"Ugovori i obveze",stv:"Vlasništvo i zemljišne knjige",por:"Porezi",gra:"Gradnja i prostor",aml:"Pranje novca",dru:"Trgovačka društva",jez:"Pravni jezik"};
+// memory anchors: E = genuine English link, R = Croatian root only
+const K={"posrednik": ["E", "po-sred-nik, \"the one in the middle\". sred- (srednji, sredina) shares an old root with English mid and middle. A go-between."], "agent posredovanja": ["E", "agent is the English word. posredovanje is \"being in the middle\" (see posrednik)."], "nalogodavac": ["R", "nalog (order, mandate) + davac (giver, from dati): the order-giver. Same pattern as zakupodavac and najmodavac."], "posredovanje": ["E", "po-sred-ovati, being in the middle. English mediation comes from Latin medius (middle): the same picture, and sred- and mid share a root."], "ugovor o posredovanju": ["R", "u-govor: what has been talked into being (govoriti, to speak)."], "provizija": ["E", "From German Provision, which means commission in German. Careful: English provision does not mean commission."], "naknada": ["R", "From naknaditi and nadoknaditi, \"to make up for\". Money that makes the loss good again."], "isključivo posredovanje": ["E", "is-ključ-iti, \"to lock out\" (ključ = key). English exclusive is Latin ex + claudere, \"to shut out\": the same picture."], "stručni ispit": ["R", "struka = profession; is-pitati = to question thoroughly (pitati = to ask)."], "Imenik agenata": ["E", "ime (name) + -nik: a list of names. ime and English name are genuine cognates."], "osiguranje od odgovornosti": ["E", "siguran comes from Italian sicuro (secure). od-govor-nost is \"answering back\"; English responsibility is \"respond-ability\": the same picture."], "treća osoba": ["E", "treći and English third are genuine cognates."], "pregovori": ["R", "pre-govor: talking it through (govoriti). Plural, like English negotiations."], "ugovor": ["R", "u-govor: a deal you talked into being. No English link; lean on govoriti."], "kupoprodaja": ["R", "kupo (kupiti, buy) + prodaja (selling): literally buy-sell."], "kupac": ["E", "kupiti was borrowed from early Germanic, the same word that gave English cheap (Old English ceap, trade) and German kaufen."], "prodavatelj": ["R", "pro-da-vati: to give away for money (dati) + -telj, the doer suffix as in učitelj."], "predugovor": ["E", "pred (before) + ugovor: a pre-contract, the same prefix idea as English pre-."], "kapara": ["R", "Borrowed from Italian caparra. No English cousin; picture the cash put down to hold the flat."], "odustatnina": ["R", "od-ustati, to back out, + -nina, the payment suffix (as in najamnina): back-out money."], "ugovorna kazna": ["R", "kazna = punishment (kazniti). A penalty written into the contract."], "zakup": ["R", "za-kup: from zakupiti, to buy up the use of something for a time (kupiti). Used for business premises and land."], "zakupnik": ["R", "zakup + -nik: the one who holds the lease. Rule of thumb: -nik and -primac take, -davac gives."], "zakupodavac": ["R", "zakup + o + davac (giver): the lease-giver, the lessor."], "najam": ["R", "From najmiti, to hire; same root as zajam (loan). Used for flats and houses."], "najmoprimac": ["R", "najam + primac (primiti, to receive): the one who receives the flat, the tenant."], "najmodavac": ["R", "najam + davac (giver): the one who gives the flat, the landlord."], "najamnina": ["R", "najam + -nina, the payment suffix (zakupnina, odustatnina): rent money."], "darovanje": ["E", "dar (gift) is a genuine cousin of Latin donum, which gave English donation."], "doživotno uzdržavanje": ["E", "do života = until (the end of) life; uz-držati = to hold up, support. English maintenance is French main tenir, \"to hold in the hand\": the same holding picture."], "punomoć": ["E", "puno (full) + moć (power): full power. moć is a genuine cousin of English might. Feminine, like moć."], "punomoćnik": ["E", "The holder of the full power (punomoć). English plenipotentiary means exactly \"full-powered\"."], "ništetan": ["E", "From ništa (nothing): a contract that is nothing. English null is Latin nullus, \"not any\": the same picture."], "pobojan": ["R", "po-bijati, to strike down or challenge (biti, to beat). A contract that can be struck down if someone challenges it."], "raskid ugovora": ["R", "ras-kinuti, to tear apart (kidati, to tear)."], "šteta": ["R", "The same word as the everyday \"Šteta!\" (What a pity). The pity, in money terms."], "obveza": ["E", "ob-vezati, to bind (vezati, to tie). English obligation is Latin ob-ligare, \"to bind\": the same picture."], "tražbina": ["R", "tražiti, to demand or seek: what you can demand from someone."], "javni bilježnik": ["E", "bilježiti, to note down: the person who notes things. English notary comes from Latin nota (a note): the same picture."], "isprava": ["R", "From the prav- family (pravo, ispraviti): a paper that sets the legal position right."], "nekretnina": ["E", "ne + kretati se (to move): what does not move. In English law it is literally immovable property."], "pokretnina": ["E", "po-kretati, to move: movables. The pair to nekretnina."], "vlasništvo": ["R", "vlast (power, authority): what you have power over. vlasnik = owner."], "suvlasništvo": ["E", "su- (together) + vlasništvo. su- works like English co-: co-ownership."], "etažno vlasništvo": ["R", "etaža = floor or storey, from French étage. Owning your own storey or unit."], "posjed": ["E", "po-sjesti, to sit on. English possess is Latin potis + sedere (to sit), and sjesti, sedere and English sit share a root."], "služnost": ["E", "služiti, to serve: one piece of land serves another. English servitude, the legal term, is the same picture."], "hipoteka": ["E", "A genuine cognate: English hypothec and hypothecation, from Greek hypothēkē."], "založno pravo": ["R", "za-ložiti, to lay down as a pledge (zalog); the same as založiti sat (to pawn a watch)."], "pravo građenja": ["R", "graditi, to build (grad, građevina): the right to build on someone else's land."], "pravo prvokupa": ["R", "prvo (first) + kup (buy): the first-buy right."], "zemljišna knjiga": ["R", "zemlja (land) + knjiga (book): literally \"land book\", copied from German Grundbuch."], "katastar": ["E", "A genuine cognate: English cadastre (through Italian catasto)."], "katastarska čestica": ["E", "čestica means a little part, a particle. English parcel comes from Latin particula, a particle: the same word picture."], "uknjižba": ["R", "u + knjiga: putting into the book (g becomes ž before -ba, as in knjižnica)."], "predbilježba": ["E", "pred (before) + bilježba (a note): a pre-note. English legal term: prenotation."], "zabilježba": ["R", "za-bilježiti, to make a note of. Same root as bilježnik."], "zemljišnoknjižni izvadak": ["E", "iz-vaditi, to take out. English extract is Latin ex-trahere, \"to draw out\": the same picture."], "posjedovni list": ["E", "posjed (possession) + list. list is both a tree leaf and a sheet of paper, like English leaf."], "teret": ["R", "The everyday word for a load or burden (teretni vlak, freight train). An encumbrance is a burden on the land."], "porez na promet nekretnina": ["R", "promet = traffic, turnover: the tax on property changing hands. porez is related to rezati (to cut): the state's cut."], "porezna osnovica": ["R", "osnova = base or foundation (osnovati, to found)."], "porezni obveznik": ["E", "obveznik, the one who is bound (ob-vezati). Same picture as English obligation."], "oslobođenje": ["R", "sloboda = freedom: being freed from the tax."], "porez na dodanu vrijednost": ["E", "A word-for-word match: dodati (add) + vrijednost (value) = value added tax."], "tržišna vrijednost": ["R", "tržište = market, from trg (square, marketplace)."], "dohodak": ["E", "do-hod-: what comes to you (doći, hodati). English income, \"what comes in\", is the same picture."], "otuđenje": ["E", "o-tuđ-iti, to make something someone else's (tuđ). English alienation is Latin alienus (another's): the same picture."], "stjecatelj": ["R", "stjecati / steći, to acquire, + -telj, the doer suffix."], "građevinska dozvola": ["R", "dozvoliti, to permit; graditi, to build."], "uporabna dozvola": ["R", "uporaba = use (upotreba): the permit to use the building."], "lokacijska dozvola": ["E", "lokacija is a cognate of English location."], "prostorni plan": ["R", "prostor = space (from prostirati, to spread out): the plan for the space."], "građevinsko zemljište": ["R", "Land (zemlja) meant for building (graditi)."], "građevina": ["R", "graditi + -evina: something built."], "energetski certifikat": ["E", "Both words are English cognates: energy certificate."], "poslovni prostor": ["R", "posao (business, work) + prostor (space)."], "nezakonito izgrađena zgrada": ["R", "ne-zakon-ito, not according to the law; zgrada is from z-graditi (to build)."], "pranje novca": ["E", "prati = to wash. A word-for-word match for laundering."], "financiranje terorizma": ["E", "Both words are English cognates."], "stvarni vlasnik": ["R", "stvar = thing, so stvarni = real or actual: the actual owner behind the company."], "dubinska analiza": ["R", "dubina = depth: an in-depth check."], "sumnjiva transakcija": ["E", "sumnja = doubt or suspicion; transakcija is an English cognate."], "stranka": ["E", "strana = side: the party on one side of a deal. English party comes from part, \"a side\": the same picture."], "trgovačko društvo": ["E", "društvo comes from drug (companion). English company is Latin com-panis, \"the people you share bread with\": the same picture."], "društvo s ograničenom odgovornošću": ["E", "A word-for-word match: society with limited responsibility, i.e. limited liability."], "dioničko društvo": ["R", "dionica comes from dio (part): a company split into parts."], "obrtnik": ["R", "obrt = craft or trade. Think of the obrtnica, the craft licence."], "tvrtka": ["E", "Coined from tvrd (hard, firm) to match the word firm. In law it means the registered name, as German Firma originally did."], "sjedište": ["E", "sjediti, to sit: where the company sits. English seat is a genuine cognate."], "sudski registar": ["E", "sud = court; registar is an English cognate."], "podružnica": ["R", "pod (under) + druž- (as in društvo): a sub-unit of the company."], "prokura": ["E", "A genuine cognate: English procuration (Latin procurare)."], "skupština": ["E", "skupiti, to gather. English assembly is the same picture."], "nadzorni odbor": ["E", "nad-zor: looking over. English supervise is Latin super + videre, \"to oversee\": the same picture."], "dionica": ["R", "dio = part: a part of the company."], "poslovni udjel": ["R", "u-dio: your part (dio)."], "odnosno": ["R", "od-nos, a relation (odnositi se, to relate): \"relating to that, rather\"."], "u skladu s": ["R", "sklad = harmony: in harmony with."], "sukladno": ["R", "su + klad, the same root as sklad: in accord with."], "na temelju": ["R", "temelj = the foundation of a house (from Greek themelion): on the foundation of."], "dužan": ["R", "dug = debt: the one who owes."], "smatra se": ["R", "From motriti, to watch or observe: how the law looks at it."], "primjerice": ["R", "primjer = example."], "drukčije": ["R", "drugi = other: in another way."], "glede": ["E", "gledati, to look. English regard is French re-garder, \"to look again\": the same picture."], "iznimno": ["E", "iznimka = exception, from iz + -nimati (take out). English exception is Latin ex-capere, \"to take out\": the same picture."], "nadležan": ["R", "nad (over): the body whose authority lies over the matter."]};
+// hr|en|gender|topic|note
+const V=`posrednik|broker, intermediary|m|pos|agent noun from posredovati
+agent posredovanja|brokerage agent (licensed individual)|m|pos|
+nalogodavac|principal, client (who engages the broker)|m|pos|G nalogodavca, fleeting a
+posredovanje|brokerage, mediation|n|pos|
+ugovor o posredovanju|brokerage agreement|m|pos|must be in writing
+provizija|commission|f|pos|also posrednička naknada
+naknada|fee, compensation|f|pos|
+isključivo posredovanje|exclusive brokerage|n|pos|
+stručni ispit|professional (licensing) exam|m|pos|položiti ispit = to pass the exam
+Imenik agenata|Register of Agents|m|pos|kept by HGK
+osiguranje od odgovornosti|liability insurance|n|pos|
+treća osoba|third party|f|pos|
+pregovori|negotiations|pl|pos|plural only
+ugovor|contract|m|ugo|
+kupoprodaja|purchase and sale|f|ugo|ugovor o kupoprodaji
+kupac|buyer|m|ugo|G kupca
+prodavatelj|seller|m|ugo|
+predugovor|preliminary contract|m|ugo|
+kapara|earnest money, deposit|f|ugo|returned or credited on performance
+odustatnina|withdrawal (walk-away) fee|f|ugo|
+ugovorna kazna|contractual penalty|f|ugo|also penal
+zakup|lease (of business or productive property)|m|ugo|vs najam for housing
+zakupnik|lessee|m|ugo|
+zakupodavac|lessor|m|ugo|
+najam|rental (e.g. of a flat)|m|ugo|G najma
+najmoprimac|tenant|m|ugo|
+najmodavac|landlord|m|ugo|
+najamnina|rent (the payment)|f|ugo|
+darovanje|gift, donation|n|ugo|ugovor o darovanju
+doživotno uzdržavanje|lifelong maintenance (property for care)|n|ugo|
+punomoć|power of attorney|f|ugo|feminine i-stem: ova punomoć
+punomoćnik|attorney-in-fact, proxy|m|ugo|
+ništetan|void (null)|adj|ugo|ništetni ugovor
+pobojan|voidable|adj|ugo|pobojni ugovor
+raskid ugovora|termination of a contract|m|ugo|
+šteta|damage, loss|f|ugo|naknada štete = damages
+obveza|obligation|f|ugo|
+tražbina|claim (receivable)|f|ugo|
+javni bilježnik|notary public|m|ugo|
+isprava|document, deed|f|ugo|
+nekretnina|real property, real estate|f|stv|
+pokretnina|movable property|f|stv|
+vlasništvo|ownership|n|stv|
+suvlasništvo|co-ownership|n|stv|
+etažno vlasništvo|condominium (unit) ownership|n|stv|
+posjed|possession|m|stv|not ownership
+služnost|easement, servitude|f|stv|stvarna or osobna
+hipoteka|mortgage|f|stv|
+založno pravo|lien, security interest|n|stv|
+pravo građenja|building right (superficies)|n|stv|
+pravo prvokupa|right of first refusal, pre-emption|n|stv|
+zemljišna knjiga|land register|f|stv|L zemljišnoj knjizi
+katastar|cadastre|m|stv|
+katastarska čestica|cadastral parcel|f|stv|
+uknjižba|registration (definitive entry of a right)|f|stv|
+predbilježba|provisional registration|f|stv|
+zabilježba|annotation, note (in the register)|f|stv|
+zemljišnoknjižni izvadak|land register extract|m|stv|
+posjedovni list|possession sheet (cadastre)|m|stv|
+teret|encumbrance|m|stv|
+porez na promet nekretnina|real-estate transfer tax|m|por|
+porezna osnovica|tax base|f|por|
+porezni obveznik|taxpayer|m|por|
+oslobođenje|exemption|n|por|
+porez na dodanu vrijednost|value added tax (PDV)|m|por|
+tržišna vrijednost|market value|f|por|
+dohodak|income|m|por|G dohotka
+otuđenje|disposal, alienation (of property)|n|por|
+stjecatelj|acquirer|m|por|
+građevinska dozvola|building permit|f|gra|
+uporabna dozvola|occupancy permit|f|gra|
+lokacijska dozvola|location permit|f|gra|
+prostorni plan|spatial (zoning) plan|m|gra|
+građevinsko zemljište|building land|n|gra|
+građevina|structure, building|f|gra|
+energetski certifikat|energy performance certificate|m|gra|
+poslovni prostor|commercial premises|m|gra|
+nezakonito izgrađena zgrada|illegally built building|f|gra|
+pranje novca|money laundering|n|aml|
+financiranje terorizma|terrorist financing|n|aml|
+stvarni vlasnik|beneficial owner|m|aml|
+dubinska analiza|due diligence|f|aml|
+sumnjiva transakcija|suspicious transaction|f|aml|
+stranka|client, party|f|aml|
+trgovačko društvo|company|n|dru|
+društvo s ograničenom odgovornošću|limited liability company (d.o.o.)|n|dru|
+dioničko društvo|joint-stock company (d.d.)|n|dru|
+obrtnik|sole trader, craftsman|m|dru|
+tvrtka|business (trade) name|f|dru|false friend: in law it is the name, not the firm
+sjedište|registered seat|n|dru|
+sudski registar|court register|m|dru|
+podružnica|branch|f|dru|
+prokura|procuration (broad commercial authority)|f|dru|
+skupština|general meeting|f|dru|
+nadzorni odbor|supervisory board|m|dru|
+dionica|share (in a d.d.)|f|dru|
+poslovni udjel|business share (in a d.o.o.)|m|dru|
+odnosno|or rather, i.e., respectively|adv|jez|the handbook's most common link word
+u skladu s|in accordance with|prep|jez|+ instrumental
+sukladno|pursuant to|prep|jez|+ dative
+na temelju|on the basis of|prep|jez|+ genitive
+dužan|obliged, bound|adj|jez|dužan je + infinitive
+smatra se|is deemed, is considered|v|jez|
+primjerice|for example|adv|jez|
+drukčije|otherwise, differently|adv|jez|osim ako nije drukčije ugovoreno
+glede|regarding|prep|jez|+ genitive
+iznimno|exceptionally, by way of exception|adv|jez|
+nadležan|competent (having jurisdiction)|adj|jez|nadležno tijelo`.split("\n").map((l,i)=>{const[hr,en,g,t,n]=l.split("|");return{id:"v"+i,hr,en,g,t,n,k:K[hr]}});
+const C=[ // context: sentence with ___, answer, distractors, explanation, topic
+["Porez na promet ___ plaća stjecatelj.","nekretnina",["nekretnine","nekretninama","nekretninu"],"Genitive plural after promet (turnover of what?).","por"],
+["Posrednik je dužan obavijestiti ___ o svim okolnostima značajnim za namjeravani posao.","nalogodavca",["nalogodavac","nalogodavcu","nalogodavcem"],"Animate masculine accusative equals the genitive.","pos"],
+["Osnovna je obveza nalogodavca isplata ___.","provizije",["provizija","proviziju","proviziji"],"Genitive: payment of what?","pos"],
+["Posrednik ima pravo na ___ i kad nije ugovorena.","proviziju",["provizija","provizije","proviziji"],"pravo na + accusative.","pos"],
+["Pri ispunjenju ugovora kapara se mora vratiti ili uračunati u ispunjenje ___.","obveze",["obveza","obvezu","obvezi"],"Genitive singular: fulfilment of what?","ugo"],
+["Na nekretninama je moguće osnovati založno pravo jedino kao ___.","hipoteku",["hipoteka","hipoteke","hipotekom"],"kao takes the case of what it compares: založno pravo is accusative here, so hipoteku.","stv"],
+["Zakupnik je dužan čuvati zakupljenu ___ i nakon prestanka zakupa vratiti je neoštećenu.","stvar",["stvari","stvarju","stvarima"],"stvar is a feminine i-stem: accusative singular is the same as the nominative.","ugo"],
+["Ugovorom o najmu najmodavac se obvezuje predati ___ određenu stvar na uporabu.","najmoprimcu",["najmoprimac","najmoprimca","najmoprimcem"],"Dative: to whom is it handed over?","ugo"],
+["Nalogodavac je dužan naknaditi nalogoprimcu ___ koju je ovaj pretrpio.","štetu",["šteta","štete","šteti"],"Accusative direct object of naknaditi.","ugo"],
+["Pravni posao može biti i djelomično ___.","ništetan",["ništetna","ništetno","ništetni"],"Predicate adjective agrees with posao (m sg), short (indefinite) form.","ugo"],
+["Podnositelj prijedloga dužan je priložiti posjedovni list, odnosno kopiju katastarskog ___.","plana",["plan","planu","planom"],"Genitive after kopija (a copy of what?).","stv"],
+["Pravo vlasništva stječe se upisom u zemljišnu ___.","knjigu",["knjiga","knjizi","knjige"],"u + accusative for motion into: upis u knjigu.","stv"],
+["Podaci o teretima nalaze se u zemljišnoj ___.","knjizi",["knjigu","knjiga","knjige"],"u + locative for location; g becomes z before -i (sibilarisation).","stv"],
+["Imenik ___ vodi Hrvatska gospodarska komora.","agenata",["agenti","agentima","agente"],"Genitive plural with the inserted a: agenata.","pos"],
+["Hrvatska gospodarska komora vodi evidenciju o ___ u prometu nekretnina.","posrednicima",["posrednici","posrednika","posrednike"],"o + locative plural; k becomes c before -i.","pos"],
+["Osnivači su osnovali društvo s ograničenom ___.","odgovornošću",["odgovornost","odgovornosti","odgovornostima"],"s + instrumental; feminine i-stems take -šću/-ću.","dru"],
+["Ugovor o posredovanju sklapa se u pisanom ___.","obliku",["oblik","oblika","oblikom"],"u + locative for a state or manner: u pisanom obliku.","pos"],
+["Agent je dužan postupati u skladu sa ___.","zakonom",["zakon","zakona","zakonu"],"u skladu s(a) + instrumental.","jez"],
+["Porez se utvrđuje sukladno ___ o porezu na promet nekretnina.","Zakonu",["Zakon","Zakona","Zakonom"],"sukladno + dative.","jez"],
+["Posrednik stječe pravo na naknadu na temelju ___ o posredovanju.","ugovora",["ugovor","ugovoru","ugovorom"],"na temelju + genitive.","jez"],
+["Ugovor o kupoprodaji nekretnine potpisuje se kod javnog ___.","bilježnika",["bilježnik","bilježniku","bilježnikom"],"kod + genitive.","ugo"],
+["Agent mora položiti stručni ___ prije upisa u Imenik.","ispit",["ispita","ispitu","ispitom"],"Inanimate masculine accusative equals the nominative.","pos"],
+["Posrednik je dužan sklopiti ugovor o osiguranju od ___ za štetu koju bi mogao prouzročiti.","odgovornosti",["odgovornost","odgovornošću","odgovornostima"],"od + genitive.","pos"],
+["Osobni odnosi nositelja knjižnih prava upisuju se ___.","zabilježbom",["zabilježba","zabilježbu","zabilježbi"],"Instrumental of means: by way of an annotation.","stv"],
+["Posrednik je jučer ___ ugovor o posredovanju s novim nalogodavcem.","sklopio",["sklapao","sklapa","sklapati"],"One completed act in the past: perfective sklopiti.","jez"],
+["Agencija svake godine ___ stotine ugovora o posredovanju.","sklapa",["sklopi","sklopila","sklopiti"],"Repeated, ongoing activity: imperfective sklapati.","jez"],
+["Kupac je dužan ___ porez u roku od 15 dana od dostave rješenja.","platiti",["plaćati","plaća","plaćao"],"A single completed payment with a deadline: perfective platiti.","por"],
+["Najmoprimac ___ najamninu svakog prvog u mjesecu.","plaća",["plati","platio","platiti"],"Habitual action: imperfective plaćati.","ugo"]];
+const A=[["sklopiti","sklapati","to conclude (a contract)"],["upisati","upisivati","to register, enter"],["platiti","plaćati","to pay"],["prodati","prodavati","to sell"],["kupiti","kupovati","to buy"],["ispuniti","ispunjavati","to fulfil, perform"],["raskinuti","raskidati","to terminate"],["steći","stjecati","to acquire"],["otuđiti","otuđivati","to dispose of"],["izdati","izdavati","to issue (a permit)"],["obavijestiti","obavještavati","to inform"],["položiti","polagati","to sit/pass (an exam)"],["ugovoriti","ugovarati","to agree, stipulate"],["prenijeti","prenositi","to transfer"],["predati","predavati","to hand over"],["naknaditi","naknađivati","to compensate"]];
+const R=[["Tko daje stvar u zakup?","zakupodavac",["zakupnik","najmoprimac","nalogodavac"],"The -davac ending is the one who gives."],["Tko plaća najamninu?","najmoprimac",["najmodavac","zakupodavac","posrednik"],"-primac is the one who receives the thing (and pays for it)."],["Tko angažira posrednika?","nalogodavac",["nalogoprimac","stjecatelj","punomoćnik"],"nalog + davac: the one who gives the mandate."],["Tko djeluje na temelju punomoći?","punomoćnik",["opunomoćitelj","nalogodavac","prokura"],"punomoćnik holds the authority; opunomoćitelj grants it."],["Tko plaća porez na promet nekretnina?","stjecatelj",["prodavatelj","posrednik","javni bilježnik"],"The acquirer is the taxpayer."],["Tko prima stvar u zakup?","zakupnik",["zakupodavac","najmodavac","darovatelj"],"zakupnik is the lessee."]];
+const anc=k=>k?`<div class="anc"><span class="tagk ${k[0]==="E"?"e":"r"}">${k[0]==="E"?"English link":"Croatian root"}</span> ${esc(k[1])}</div>`:"";
+const GN={m:"muški (masculine)",f:"ženski (feminine)",n:"srednji (neuter)"};
+const MODES=[["voc","Vocabulary"],["ctx","Fill the gap"],["gram","Grammar"],["list","Glossary"]];
+const DIRS=[["rev","English → Croatian"],["mean","Croatian → English"],["mix","Mixed"]];
+let dir="rev";try{dir=localStorage.getItem("nkq-dir")||"rev"}catch(e){}
+let TOT={ok:0,no:0};try{TOT=JSON.parse(localStorage.getItem("nkq-tot"))||TOT}catch(e){}
+let hint=false,wrong=0;
+let mode="voc",topic="all",q=null,round=[],qi=0,right=0,streak=0,picked=null;
+let P={};try{P=JSON.parse(localStorage.getItem("nkq")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("nkq",JSON.stringify(P))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const wt=id=>{const p=P[id];if(!p)return 3;if(p.s>=3)return .4;return 1+p.w*1.5};
+const pickW=(arr,n)=>{const pool=arr.map(x=>({x,k:Math.random()**(1/wt(x.id))}));return pool.sort((a,b)=>b.k-a.k).slice(0,n).map(o=>o.x)};
+const inT=x=>topic==="all"||x.t===topic;
+function distract(item,key){const same=shuf(V.filter(v=>v!==item&&v.t===item.t&&v[key]!==item[key]));const rest=shuf(V.filter(v=>v!==item&&v.t!==item.t));return same.concat(rest).slice(0,3).map(v=>v[key])}
+function build(){
+  const vs=V.filter(inT);let qs=[];
+  if(mode==="voc")qs=vs.map(v=>{const d=dir==="mix"?(Math.random()<.5?"mean":"rev"):dir,m=d==="mean";return{id:v.id+d,t:v.t,rev:!m,label:m?"What does this mean?":"How do you say this in Croatian?",term:m?v.hr:v.en,a:m?v.en:v.hr,o:distract(v,m?"en":"hr"),why:v.n?`<b>${esc(v.hr)}</b>: ${esc(v.n)}`:"",k:v.k,tag:T[v.t]+(dir==="mix"?(m?" · HR → EN":" · EN → HR"):"")}});
+  if(mode==="ctx")qs=C.map((c,i)=>({id:"c"+i,t:c[4],ctx:1,label:"Choose the correct form",term:c[0],a:c[1],o:c[2],why:esc(c[3]),tag:T[c[4]]})).filter(inT);
+  if(mode==="gram"){
+    const g=vs.filter(v=>"mfn".includes(v.g)&&!v.hr.includes(" ")).map(v=>({id:"g"+v.id,t:v.t,label:"Koji je rod? (Which gender?)",term:v.hr,a:GN[v.g],o:Object.values(GN).filter(x=>x!==GN[v.g]),why:v.n?esc(v.n):"",k:v.k,tag:"Rod"}));
+    const SV="svršeni (perfective)",NS="nesvršeni (imperfective)";
+    const asp=A.flatMap((p,i)=>[[p[0],SV,NS],[p[1],NS,SV]].map((x,j)=>({id:"a"+i+"_"+j,t:"jez",label:"Glagolski vid: perfective or imperfective?",term:x[0],a:x[1],o:[x[2]],why:`<b>${esc(p[0])}</b> (svršeni) / <b>${esc(p[1])}</b> (nesvršeni): ${esc(p[2])}`,tag:"Glagolski vid"})));
+    const roles=R.map((r,i)=>({id:"r"+i,t:"ugo",label:"Who is it?",term:r[0],ctx:2,a:r[1],o:r[2],why:esc(r[3]),tag:"Tvorba riječi"}));
+    qs=topic==="all"?shuf(g).slice(0,4).concat(shuf(asp).slice(0,3),shuf(roles).slice(0,3)):g.concat(asp.filter(inT),roles.filter(inT));
+    if(topic==="all")return shuf(qs);
+  }
+  return pickW(qs,10);
+}
+function start(){round=build();qi=0;right=0;wrong=0;picked=null;hint=false;render()}
+function tally(){$("sc").textContent=right;$("sw").textContent=wrong;$("at").textContent=`Counts above are this round. All time: ${TOT.ok} correct, ${TOT.no} incorrect`+(TOT.ok+TOT.no?` (${Math.round(100*TOT.ok/(TOT.ok+TOT.no))}%)`:"");$("st").textContent=streak;$("ms").textContent=Object.values(P).filter(p=>p.s>=3).length}
+function $(i){return document.getElementById(i)}
+function render(){
+  $("modes").innerHTML=MODES.map(m=>`<button data-m="${m[0]}" aria-pressed="${m[0]===mode}">${m[1]}</button>`).join("");
+  $("dirs").innerHTML=mode==="voc"?DIRS.map(d=>`<button data-d="${d[0]}" aria-pressed="${d[0]===dir}">${d[1]}</button>`).join(""):"";
+  $("topics").innerHTML=[["all","Sve teme"],...Object.entries(T)].map(t=>`<button data-t="${t[0]}" aria-pressed="${t[0]===topic}">${t[1]}</button>`).join("");
+  tally();renderMiss();
+  if(mode==="list")return glossary();
+  if(!round.length){$("main").innerHTML=`<div class="card"><p class="empty">No questions of this kind in this topic. Pick another topic.</p></div>`;return}
+  if(qi>=round.length){$("main").innerHTML=`<div class="card done"><p class="ask">Round complete</p><b>${right}/${round.length}</b><p>${right} correct, ${wrong} incorrect${round.length-right-wrong?`, ${round.length-right-wrong} skipped`:""}</p><p>${right===round.length?"Savršeno. Every answer right.":right>=7?"Dobro. The ones you missed are in the review list below.":"Keep going: missed words will come back more often."}</p><button class="go" id="next">New round</button></div>`;return}
+  q=round[qi];if(!q.opts)q.opts=shuf([q.a,...q.o]);
+  const term=q.ctx===1?esc(q.term).replace("___",`<span class="gap">${picked!==null?esc(q.a):"&nbsp;"}</span>`):esc(q.term);
+  $("main").innerHTML=`<div class="card">
+  ${picked!==null?`<div class="stamp ${picked===q.a?"ok":"no"}">${picked===q.a?"TOČNO":"NETOČNO"}</div>`:""}
+  <div class="meta"><span>${esc(q.tag)}</span><span>${qi+1} / ${round.length}</span></div>
+  <div class="bar"><i style="width:${(qi/round.length)*100}%"></i></div>
+  <p class="ask">${q.label}</p><p class="term${q.ctx?" sent":""}">${term}</p>
+  ${picked===null?"":picked===q.a?`<p class="fb ok" role="status">✓ Točno! <span>Correct.</span></p>`:`<p class="fb no" role="status">✗ Netočno. <span>The answer is <b>${esc(q.a)}</b>.</span></p>`}
+  <div class="opts">${q.opts.map((o,i)=>`<button data-o="${i}" data-k="${i+1}" ${picked!==null?"disabled":""} class="${picked===null?"":o===q.a?"ok":o===picked?"no":""}">${esc(o)}</button>`).join("")}</div>
+  ${picked!==null&&q.why?`<div class="why">${q.why}</div>`:""}
+  ${(picked!==null||hint)&&q.k?anc(q.k):""}
+  <div class="row"><span><button class="ghost" id="skip">${picked===null?"Skip":""}</button>${picked===null&&q.k&&!hint?` <button class="ghost" id="hint">Show memory anchor (H)</button>`:""}</span>${picked!==null?`<button class="go" id="next">${qi+1<round.length?"Next":"See result"}</button>`:""}</div></div>`;
+  if(picked!==null)$("next").focus();
+}
+function answer(i){if(picked!==null||!q)return;picked=q.opts[i];const ok=picked===q.a;const p=P[q.id]||(P[q.id]={s:0,w:0,hr:q.rev||q.ctx===1?q.a:q.term,en:q.ctx===1?q.tag:q.rev?q.term:q.a});if(ok){right++;streak++;p.s++;TOT.ok++}else{wrong++;streak=0;p.w++;p.s=0;TOT.no++}save();try{localStorage.setItem("nkq-tot",JSON.stringify(TOT))}catch(e){}render()}
+function next(){if(qi>=round.length){start();return}qi++;picked=null;hint=false;render()}
+function renderMiss(){const m=Object.values(P).filter(p=>p.w>0&&p.s<3).sort((a,b)=>b.w-a.w).slice(0,8);$("miss").innerHTML=m.length?m.map(p=>`<li><span>${esc(p.hr)}</span><span>${esc(p.en)}</span></li>`).join(""):`<li class="empty">Nothing yet. Words you miss will gather here.</li>`}
+function glossary(){
+  $("main").innerHTML=`<div class="card"><input type="search" id="find" placeholder="Search Croatian or English" aria-label="Search glossary"><div class="scroll"><table><thead><tr><th>Hrvatski</th><th>English</th><th>Rod</th></tr></thead><tbody id="gl"></tbody></table></div></div>`;
+  const fill=s=>{s=(s||"").toLowerCase();$("gl").innerHTML=V.filter(inT).filter(v=>!s||(v.hr+" "+v.en).toLowerCase().includes(s)).map(v=>`<tr><td><b>${esc(v.hr)}</b>${v.n?`<small>${esc(v.n)}</small>`:""}${anc(v.k)}</td><td>${esc(v.en)}</td><td class="g">${esc({m:"m",f:"ž",n:"s",pl:"mn.",adj:"prid.",adv:"pril.",prep:"prij.",v:"gl."}[v.g])}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">No match.</td></tr>`};
+  fill("");$("find").addEventListener("input",e=>fill(e.target.value));
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.m){mode=b.dataset.m;start()}else if(b.dataset.d){dir=b.dataset.d;try{localStorage.setItem("nkq-dir",dir)}catch(e){}start()}else if(b.dataset.t){topic=b.dataset.t;start()}
+  else if(b.dataset.o!==undefined)answer(+b.dataset.o);else if(b.id==="next")next();else if(b.id==="skip"&&picked===null){qi++;hint=false;render()}else if(b.id==="hint"){hint=true;render()}
+  else if(b.id==="reset"){P={};TOT={ok:0,no:0};save();try{localStorage.setItem("nkq-tot",JSON.stringify(TOT))}catch(e){}streak=0;start()}});
+document.addEventListener("keydown",e=>{if(mode==="list"||e.target.tagName==="INPUT")return;if((e.key==="h"||e.key==="H")&&picked===null&&q&&q.k){hint=true;render()}else if(/^[1-4]$/.test(e.key)&&picked===null&&q&&qi<round.length)answer(+e.key-1);else if(e.key==="Enter"&&(picked!==null||qi>=round.length)&&document.activeElement.id!=="next"){e.preventDefault();next()}});
+start();
+}
+</script>
+</body>
+</html>
