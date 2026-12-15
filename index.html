@@ -96,6 +96,17 @@ td small{display:block;color:var(--mute);font-size:14px}
 .st{display:inline-block;font:700 12px Archivo,sans-serif;padding:1px 6px;border-radius:4px;margin:2px 4px 2px 0;white-space:nowrap;border:1.5px solid currentColor}.st.new{color:var(--mute)}.st.learn{color:var(--blue)}.st.due{color:light-dark(#b05a00,#ffb15c)}.st.mast{color:var(--green)}
 .glf{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.glf button{font:600 14px "Source Sans 3",sans-serif;padding:6px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;min-height:36px}.glf button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ref{margin:0 0 14px;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}.ref summary{font:700 15px Archivo,sans-serif;cursor:pointer;color:var(--blue)}.ref td{vertical-align:top}.ref td:first-child{width:7.5em}.refn{font-size:15px;margin:8px 0 0;color:var(--mute)}
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper)}
+.timer .tt{font:800 22px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.timer .tt small{font:600 14px "Source Sans 3",sans-serif;color:var(--mute);margin-left:6px}
+.timer .tgo{font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;border:0;background:var(--green);color:var(--bg);cursor:pointer;min-height:40px}
+.timer .tgo.on{background:var(--red)}
+.timer .tbar{flex:1 1 160px;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.timer .tbar i{display:block;height:100%;background:var(--blue)}.timer .tbar i.done{background:var(--green)}
+.timer .tst{width:100%;display:flex;flex-wrap:wrap;align-items:end;gap:8px 18px;font-size:14px;color:var(--mute)}
+.timer .tst b{color:var(--ink)}
+.wk{display:flex;gap:4px;align-items:end;height:44px}.wk span{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;font-size:11px;width:24px}.wk span i{display:block;width:14px;background:var(--blue);border-radius:2px 2px 0 0;min-height:2px}.wk span i.done{background:var(--green)}.wk span.today{color:var(--ink);font-weight:700}
+.timer .ghost{min-height:32px;font-size:14px}
+.timer.focus{display:inline-flex;padding:6px 8px 6px 14px;border-radius:999px;gap:10px}.tpill{font:700 15px Archivo,sans-serif;background:none;border:0;color:var(--ink);cursor:pointer;min-height:36px;padding:0}.tpill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:7px;animation:tp 2s ease-in-out infinite}@keyframes tp{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.tpill i{animation:none}}.tmsg{font:700 14px Archivo,sans-serif;color:var(--green)}
 .foot{margin-top:26px;font-size:14px;color:var(--mute)}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}section.side{grid-template-columns:minmax(0,1fr)}.score b{font-size:22px}table{font-size:14px}th,td{padding:6px 4px}.stamp{font-size:16px}}
 </style>
@@ -106,6 +117,7 @@ td small{display:block;color:var(--mute);font-size:14px}
   <h1>Nekretnine: rječnik i gramatika<small>Terms from the HGK handbook for the real-estate agent exam</small></h1>
   <div class="score"><div><b id="sc" style="color:var(--green)">0</b><span>correct</span></div><div><b id="sw" style="color:var(--red)">0</b><span>incorrect</span></div><div><b id="st">0</b><span>streak</span></div><div><b id="ms">0</b><span>mastered</span></div><div class="alltime" id="at"></div></div>
 </header>
+<div class="timer" id="timer" aria-label="Study timer"></div>
 <nav id="modes" aria-label="Quiz mode"></nav>
 <div class="chips" id="dirs" aria-label="Direction"></div>
 <div class="chips" id="topics" aria-label="Topic"></div>
@@ -113,7 +125,7 @@ td small{display:block;color:var(--mute);font-size:14px}
 <main id="main"></main>
 <section class="side">
   <div><h2>To review</h2><ul class="miss" id="miss"></ul></div>
-  <div><h2>How it works</h2><p style="margin:0;font-size:16px">Rounds of 10. Keys 1 to 4 answer, Enter goes on. Words you miss come back more often until you get them right three times in a row; that counts as mastered. A mastered word comes back for review after 1 day, then 3, 7 and 21 days; miss it and it starts over. "Weak + due only" drills just the words you have missed or that are due. The Glossary shows each word's status. Progress is kept in this browser only.</p><p style="margin:10px 0 0;font-size:16px">After each answer you get a memory anchor. <span class="tagk e">English link</span> means there is a genuine English cousin or the same picture in English. <span class="tagk r">Croatian root</span> means there is no honest English link, so the anchor is the Croatian word family you already know. Press H for the anchor before answering.</p><p style="margin:10px 0 0;font-size:16px"><span class="tagk m">Keyword</span> is a sound-alike mnemonic: an English word or phrase that sounds like the Croatian term, plus a vivid picture linking it to the meaning. <span class="tagk h">Hrvatska riječ</span> does the same with a Croatian word that sounds similar, and its picture is in Croatian. Say the word out loud, then picture the scene.</p><p style="margin:10px 0 0;font-size:16px"><b>Exam questions</b> are written from the handbook in the style of the HGK multiple-choice test, by chapter, with the page to check after each answer. <b>Slučajevi</b> are short real-life cases. They are practice questions, not the official ones.</p><p style="margin:10px 0 0"><button class="ghost" id="reset" style="padding:0">Reset my progress</button></p></div>
+  <div><h2>How it works</h2><p style="margin:0;font-size:16px">Rounds of 10. Keys 1 to 4 answer, Enter goes on. Words you miss come back more often until you get them right three times in a row; that counts as mastered. A mastered word comes back for review after 1 day, then 3, 7 and 21 days; miss it and it starts over. "Weak + due only" drills just the words you have missed or that are due. The Glossary shows each word's status. The study timer counts toward a daily goal (tap "Cilj" to change it), starts fresh each day, and pauses after 5 minutes without activity or when you leave the app. While it runs it shrinks to a small "Učim" pill; tap it to peek for 5 seconds. Progress and time are kept in this browser only.</p><p style="margin:10px 0 0;font-size:16px">After each answer you get a memory anchor. <span class="tagk e">English link</span> means there is a genuine English cousin or the same picture in English. <span class="tagk r">Croatian root</span> means there is no honest English link, so the anchor is the Croatian word family you already know. Press H for the anchor before answering.</p><p style="margin:10px 0 0;font-size:16px"><span class="tagk m">Keyword</span> is a sound-alike mnemonic: an English word or phrase that sounds like the Croatian term, plus a vivid picture linking it to the meaning. <span class="tagk h">Hrvatska riječ</span> does the same with a Croatian word that sounds similar, and its picture is in Croatian. Say the word out loud, then picture the scene.</p><p style="margin:10px 0 0;font-size:16px"><b>Exam questions</b> are written from the handbook in the style of the HGK multiple-choice test, by chapter, with the page to check after each answer. <b>Slučajevi</b> are short real-life cases. They are practice questions, not the official ones.</p><p style="margin:10px 0 0"><button class="ghost" id="reset" style="padding:0">Reset my progress</button></p></div>
 </section>
 <p class="foot">Vocabulary chosen by frequency and exam importance from the IX. izdanje of the handbook (HGK). Context sentences are quoted or lightly shortened from it.</p>
 </div>
@@ -470,6 +482,31 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(b.id==="reset"){P={};TOT={ok:0,no:0};save();try{localStorage.setItem("nkq-tot",JSON.stringify(TOT))}catch(e){}streak=0;start()}});
 document.addEventListener("keydown",e=>{if(mode==="list"||e.target.tagName==="INPUT")return;if((e.key==="h"||e.key==="H")&&picked===null&&q&&q.k){hint=true;render()}else if(/^[1-4]$/.test(e.key)&&picked===null&&q&&qi<round.length)answer(+e.key-1);else if(e.key==="Enter"&&(picked!==null||qi>=round.length)&&document.activeElement.id!=="next"){e.preventDefault();next()}});
 start();
+
+/* study timer */
+const TK="nkq-time",IDLE=5*60e3;
+let TM={days:{},goal:7200e3};try{TM=Object.assign(TM,JSON.parse(localStorage.getItem(TK))||{})}catch(e){}
+let tPeek=0,tGoalHit=false,tFoc="",tOn=false,tLast=0,tAct=Date.now(),tWhy="",tVis=false,tSure=false,tSaved=0;
+const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=ms=>{const s=Math.floor(ms/1e3);return Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const fmtH=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":(Math.floor(m/60)+" h "+(m%60?m%60+" min":"")).trim()};
+const tSave=()=>{try{localStorage.setItem(TK,JSON.stringify(TM))}catch(e){}};
+const today=()=>TM.days[dk(new Date())]||0;
+function tStreak(){let n=0;const d=new Date();if(!(TM.days[dk(d)]>=5*6e4))d.setDate(d.getDate()-1);while((TM.days[dk(d)]||0)>=5*6e4){n++;d.setDate(d.getDate()-1)}return n}
+function tTick(){const now=Date.now();if(tOn){if(now-tAct>IDLE){tOn=false;tWhy="Paused: no activity for 5 minutes.";const k=dk(new Date(tAct));TM.days[k]=Math.max(0,(TM.days[k]||0)-Math.max(0,tLast-tAct));tSave()}else{const k=dk(new Date(now));TM.days[k]=(TM.days[k]||0)+Math.min(now-tLast,5e3);if(now-tSaved>5e3){tSave();tSaved=now}}}tLast=now;tDraw()}
+function tDraw(){const el=document.getElementById("timer");if(!el)return;const t=today(),g=TM.goal;if(tOn&&!tGoalHit&&t>=g)tGoalHit=true;if(t<g)tGoalHit=false;
+  if(tOn&&Date.now()>=tPeek){const s=`<button class="tpill" id="tpeek" aria-label="Show timer"><i></i>Učim</button>${tGoalHit?`<span class="tmsg">Cilj ostvaren ✓</span>`:""}<button class="tgo on" id="tgo">Pause</button>`;if(tFoc!==s||!el.classList.contains("focus")){el.className="timer focus";el.innerHTML=s;tFoc=s}return}
+  el.className="timer";tFoc="";const pct=Math.min(100,100*t/g),tot=Object.values(TM.days).reduce((a,b)=>a+b,0);
+  const DN=["Ned","Pon","Uto","Sri","Čet","Pet","Sub"],wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=TM.days[dk(d)]||0;wk.push(`<span class="${i?"":"today"}" title="${fmtH(v)}"><i class="${v>=g?"done":""}" style="height:${Math.min(100,100*v/g)*0.3}px"></i>${DN[d.getDay()]}</span>`)}
+  el.innerHTML=`<button class="tgo${tOn?" on":""}" id="tgo">${tOn?"Pause":"Start"}</button><span class="tt">${fmt(t)}<small>danas / cilj ${fmtH(g)}${t>=g?" ✓":""}</small></span><div class="tbar" aria-hidden="true"><i class="${t>=g?"done":""}" style="width:${pct}%"></i></div>
+  <div class="tst"><span>Ukupno <b>${fmtH(tot)}</b></span><span><b>${tStreak()}</b> ${tStreak()===1?"dan":"dana"} zaredom</span><span class="wk" aria-label="Zadnjih 7 dana">${wk.join("")}</span><span>${tWhy?esc(tWhy)+" ":""}<button class="ghost" id="tgoal">Cilj: ${fmtH(g)}</button> <button class="ghost" id="treset">${tSure?"Tap again to reset today":"Reset today"}</button></span></div>`}
+function tToggle(){tOn=!tOn;tWhy="";tAct=tLast=Date.now();tVis=false;tSave();tDraw()}
+const GOALS=[30,60,90,120,180].map(m=>m*6e4);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;if(b.id==="tgo")tToggle();else if(b.id==="tpeek"){tPeek=Date.now()+5e3;tDraw()}else if(b.id==="tgoal"){TM.goal=GOALS[(GOALS.indexOf(TM.goal)+1)%GOALS.length];tSave();tDraw()}else if(b.id==="treset"){if(tSure){delete TM.days[dk(new Date())];tSure=false;tSave()}else{tSure=true;setTimeout(()=>{tSure=false;tDraw()},4e3)}tDraw()}});
+["click","keydown","touchstart","scroll","pointermove"].forEach(ev=>document.addEventListener(ev,()=>{tAct=Date.now()},{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(tOn){tTick();tOn=false;tVis=true;tWhy="Paused while the app was in the background.";tSave()}}else if(tVis){tVis=false;tOn=true;tWhy="";tAct=tLast=Date.now()}tDraw()});
+window.addEventListener("pagehide",()=>{if(tOn)tTick();tSave()});
+tDraw();setInterval(tTick,1e3);
 }
 </script>
 </body>
