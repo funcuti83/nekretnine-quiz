@@ -773,109 +773,6 @@
       font-size: 14px
     }
 
-    .cal {
-      width: 100%;
-      margin-top: 6px
-    }
-
-    .cal .ch {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font: 700 15px Archivo, sans-serif
-    }
-
-    .cal .ch button {
-      font: 700 16px Archivo, sans-serif;
-      background: var(--chip);
-      border: 1.5px solid var(--line);
-      border-radius: 6px;
-      color: var(--ink);
-      cursor: pointer;
-      min-width: 40px;
-      min-height: 36px
-    }
-
-    .cal .cg {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 4px;
-      margin-top: 6px
-    }
-
-    .cal .cg b {
-      font: 700 12px Archivo, sans-serif;
-      color: var(--mute);
-      text-align: center
-    }
-
-    .cal .cg button {
-      aspect-ratio: 1;
-      min-height: 34px;
-      border: 1.5px solid var(--line);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--ink);
-      font: 600 13px "Source Sans 3", sans-serif;
-      cursor: pointer;
-      padding: 0
-    }
-
-    .cal .cg button.l1 {
-      background: color-mix(in srgb, var(--green) 22%, var(--bg))
-    }
-
-    .cal .cg button.l2 {
-      background: color-mix(in srgb, var(--green) 50%, var(--bg))
-    }
-
-    .cal .cg button.l3 {
-      background: var(--green);
-      color: var(--bg);
-      border-color: var(--green)
-    }
-
-    .cal .cg button.td {
-      outline: 2px solid var(--ink);
-      outline-offset: 1px
-    }
-
-    .cal .cg button.sel {
-      border-color: var(--blue);
-      border-width: 2.5px
-    }
-
-    .cal .cg button:disabled {
-      opacity: .35;
-      cursor: default
-    }
-
-    .cal .cs {
-      margin-top: 8px;
-      font-size: 14px;
-      color: var(--mute)
-    }
-
-    .cal .cs b {
-      color: var(--ink)
-    }
-
-    .cal .lg {
-      display: inline-flex;
-      gap: 4px;
-      align-items: center;
-      margin-left: 8px
-    }
-
-    .cal .lg i {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      border: 1px solid var(--line)
-    }
-
     .timer.focus {
       display: inline-flex;
       padding: 6px 8px 6px 14px;
@@ -986,15 +883,17 @@
           words you have missed or that are due. The Glossary shows each word's status. The study timer counts toward a
           daily goal (tap "Cilj" to change it), starts fresh each day, and pauses after 5 minutes without activity or
           when you leave the app. While it runs it shrinks to a small "Učim" pill; tap it to peek for 5 seconds.
-          "Kalendar" shows a month view of your study time. Progress and time are kept in this browser only.</p>
+          Progress and time are kept in this browser only.</p>
         <p style="margin:10px 0 0;font-size:16px">After each answer you get a memory anchor. <span
             class="tagk e">English link</span> means there is a genuine English cousin or the same picture in English.
           <span class="tagk r">Croatian root</span> means there is no honest English link, so the anchor is the Croatian
-          word family you already know. Press H for the anchor before answering.</p>
+          word family you already know. Press H for the anchor before answering.
+        </p>
         <p style="margin:10px 0 0;font-size:16px"><span class="tagk m">Keyword</span> is a sound-alike mnemonic: an
           English word or phrase that sounds like the Croatian term, plus a vivid picture linking it to the meaning.
           <span class="tagk h">Hrvatska riječ</span> does the same with a Croatian word that sounds similar, and its
-          picture is in Croatian. Say the word out loud, then picture the scene.</p>
+          picture is in Croatian. Say the word out loud, then picture the scene.
+        </p>
         <p style="margin:10px 0 0;font-size:16px"><b>Exam questions</b> are written from the handbook in the style of
           the HGK multiple-choice test, by chapter, with the page to check after each answer. <b>Slučajevi</b> are short
           real-life cases. They are practice questions, not the official ones.</p>
@@ -1371,27 +1270,17 @@ najviše|at most, up to|adv|jez|a maximum: this much or less`.split("\n").map((l
       const today = () => TM.days[dk(new Date())] || 0;
       function tStreak() { let n = 0; const d = new Date(); if (!(TM.days[dk(d)] >= 5 * 6e4)) d.setDate(d.getDate() - 1); while ((TM.days[dk(d)] || 0) >= 5 * 6e4) { n++; d.setDate(d.getDate() - 1) } return n }
       function tTick() { const now = Date.now(); if (tOn) { if (now - tAct > IDLE) { tOn = false; tWhy = "Paused: no activity for 5 minutes."; const k = dk(new Date(tAct)); TM.days[k] = Math.max(0, (TM.days[k] || 0) - Math.max(0, tLast - tAct)); tSave() } else { const k = dk(new Date(now)); TM.days[k] = (TM.days[k] || 0) + Math.min(now - tLast, 5e3); if (now - tSaved > 5e3) { tSave(); tSaved = now } } } tLast = now; tDraw() }
-      const MN = ["Siječanj", "Veljača", "Ožujak", "Travanj", "Svibanj", "Lipanj", "Srpanj", "Kolovoz", "Rujan", "Listopad", "Studeni", "Prosinac"], DS = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
-      let calOpen = false, calY = new Date().getFullYear(), calM = new Date().getMonth(), calSel = null;
-      function calHTML() {
-        const g = TM.goal, first = new Date(calY, calM, 1), n = new Date(calY, calM + 1, 0).getDate(), off = (first.getDay() + 6) % 7, tk = dk(new Date()), now = new Date(); let cells = "", tot = 0, dd = 0;
-        for (let i = 0; i < off; i++)cells += "<span></span>";
-        for (let d = 1; d <= n; d++) { const k = dk(new Date(calY, calM, d)), v = TM.days[k] || 0, fut = new Date(calY, calM, d) > now; tot += v; if (v >= 6e4) dd++; const lv = v >= g ? 3 : v >= g / 2 ? 2 : v >= 6e4 ? 1 : 0; cells += `<button data-cd="${k}" class="${lv ? "l" + lv : ""}${k === tk ? " td" : ""}${k === calSel ? " sel" : ""}" ${fut ? "disabled" : ""} aria-label="${d}. ${fmtH(v)}">${d}</button>` }
-        const isCur = calY === now.getFullYear() && calM === now.getMonth(), days = isCur ? now.getDate() : n; let sel = "";
-        if (calSel) { const p = calSel.split("-"), sd = new Date(+p[0], +p[1] - 1, +p[2]), v = TM.days[calSel] || 0; sel = `<b>${DS[sd.getDay()]} ${sd.getDate()}.${sd.getMonth() + 1}.</b>: ${v ? fmtH(v) : "nije učeno"}${v >= g ? " ✓ cilj" : ""}<br>` }
-        return `<div class="cal"><div class="ch"><button id="cprev" aria-label="Prethodni mjesec">‹</button><span>${MN[calM]} ${calY}</span><button id="cnext" aria-label="Sljedeći mjesec" ${isCur ? "disabled" : ""}>›</button></div><div class="cg">${["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"].map(x => `<b>${x}</b>`).join("")}${cells}</div><div class="cs">${sel}${MN[calM]}: <b>${fmtH(tot)}</b>, ${dd} ${dd === 1 ? "dan" : "dana"} učenja, prosjek <b>${fmtH(tot / Math.max(1, days))}</b> / dan<span class="lg"><i></i><i style="background:color-mix(in srgb,var(--green) 22%,var(--bg))"></i><i style="background:color-mix(in srgb,var(--green) 50%,var(--bg))"></i><i style="background:var(--green)"></i> cilj</span></div></div>`
-      }
       function tDraw() {
         const el = document.getElementById("timer"); if (!el) return; const t = today(), g = TM.goal; if (tOn && !tGoalHit && t >= g) tGoalHit = true; if (t < g) tGoalHit = false;
         if (tOn && Date.now() >= tPeek) { const s = `<button class="tpill" id="tpeek" aria-label="Show timer"><i></i>Učim</button>${tGoalHit ? `<span class="tmsg">Cilj ostvaren ✓</span>` : ""}<button class="tgo on" id="tgo">Pause</button>`; if (tFoc !== s || !el.classList.contains("focus")) { el.className = "timer focus"; el.innerHTML = s; tFoc = s } return }
         el.className = "timer"; tFoc = ""; const pct = Math.min(100, 100 * t / g), tot = Object.values(TM.days).reduce((a, b) => a + b, 0);
         const DN = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"], wk = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const v = TM.days[dk(d)] || 0; wk.push(`<span class="${i ? "" : "today"}" title="${fmtH(v)}"><i class="${v >= g ? "done" : ""}" style="height:${Math.min(100, 100 * v / g) * 0.3}px"></i>${DN[d.getDay()]}</span>`) }
         el.innerHTML = `<button class="tgo${tOn ? " on" : ""}" id="tgo">${tOn ? "Pause" : "Start"}</button><span class="tt">${fmt(t)}<small>danas / cilj ${fmtH(g)}${t >= g ? " ✓" : ""}</small></span><div class="tbar" aria-hidden="true"><i class="${t >= g ? "done" : ""}" style="width:${pct}%"></i></div>
-  <div class="tst"><span>Ukupno <b>${fmtH(tot)}</b></span><span><b>${tStreak()}</b> ${tStreak() === 1 ? "dan" : "dana"} zaredom</span><span class="wk" aria-label="Zadnjih 7 dana">${wk.join("")}</span><span>${tWhy ? esc(tWhy) + " " : ""}<button class="ghost" id="tcal">${calOpen ? "Sakrij kalendar" : "Kalendar"}</button> <button class="ghost" id="tgoal">Cilj: ${fmtH(g)}</button> <button class="ghost" id="treset">${tSure ? "Tap again to reset today" : "Reset today"}</button></span></div>${calOpen ? calHTML() : ""}`
+  <div class="tst"><span>Ukupno <b>${fmtH(tot)}</b></span><span><b>${tStreak()}</b> ${tStreak() === 1 ? "dan" : "dana"} zaredom</span><span class="wk" aria-label="Zadnjih 7 dana">${wk.join("")}</span><span>${tWhy ? esc(tWhy) + " " : ""}<button class="ghost" id="tgoal">Cilj: ${fmtH(g)}</button> <button class="ghost" id="treset">${tSure ? "Tap again to reset today" : "Reset today"}</button></span></div>`
       }
       function tToggle() { tOn = !tOn; tWhy = ""; tAct = tLast = Date.now(); tVis = false; tSave(); tDraw() }
       const GOALS = [30, 60, 90, 120, 180].map(m => m * 6e4);
-      document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (!b) return; if (b.id === "tgo") tToggle(); else if (b.id === "tpeek") { tPeek = Date.now() + 5e3; tDraw() } else if (b.id === "tcal") { calOpen = !calOpen; tDraw() } else if (b.id === "cprev" || b.id === "cnext") { calM += b.id === "cprev" ? -1 : 1; if (calM < 0) { calM = 11; calY-- } if (calM > 11) { calM = 0; calY++ } calSel = null; tDraw() } else if (b.dataset && b.dataset.cd) { calSel = calSel === b.dataset.cd ? null : b.dataset.cd; tDraw() } else if (b.id === "tgoal") { TM.goal = GOALS[(GOALS.indexOf(TM.goal) + 1) % GOALS.length]; tSave(); tDraw() } else if (b.id === "treset") { if (tSure) { delete TM.days[dk(new Date())]; tSure = false; tSave() } else { tSure = true; setTimeout(() => { tSure = false; tDraw() }, 4e3) } tDraw() } });
+      document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (!b) return; if (b.id === "tgo") tToggle(); else if (b.id === "tpeek") { tPeek = Date.now() + 5e3; tDraw() } else if (b.id === "tgoal") { TM.goal = GOALS[(GOALS.indexOf(TM.goal) + 1) % GOALS.length]; tSave(); tDraw() } else if (b.id === "treset") { if (tSure) { delete TM.days[dk(new Date())]; tSure = false; tSave() } else { tSure = true; setTimeout(() => { tSure = false; tDraw() }, 4e3) } tDraw() } });
       ["click", "keydown", "touchstart", "scroll", "pointermove"].forEach(ev => document.addEventListener(ev, () => { tAct = Date.now() }, { passive: true }));
       document.addEventListener("visibilitychange", () => { if (document.hidden) { if (tOn) { tTick(); tOn = false; tVis = true; tWhy = "Paused while the app was in the background."; tSave() } } else if (tVis) { tVis = false; tOn = true; tWhy = ""; tAct = tLast = Date.now() } tDraw() });
       window.addEventListener("pagehide", () => { if (tOn) tTick(); tSave() });
